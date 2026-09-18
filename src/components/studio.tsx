@@ -45,6 +45,7 @@ import {
 } from "lucide-react";
 import { Brand } from "./brand";
 import { ShotArtwork } from "./shot-artwork";
+import { BlankSettings } from "./blank-settings";
 import {
   createShot,
   formats,
@@ -157,6 +158,14 @@ export function Studio() {
   const selectedIndex = project.shots.indexOf(selected);
   const next = project.shots[(selectedIndex + 1) % project.shots.length];
   const spec = formats[project.format];
+  const isBlank = selected.layout === "blank";
+  const exportShots = exportMode === "all" ? project.shots : [selected];
+  const missingScreens = exportShots.filter(
+    (shot) => shot.layout === "blank" && !shot.image,
+  );
+  const exportProblem = missingScreens.length
+    ? `Add a screenshot to ${missingScreens.map((shot) => `screen ${project.shots.indexOf(shot) + 1}`).join(", ")} before exporting.`
+    : "";
   const notify = (message: string) => setToast(message);
 
   useEffect(() => {
@@ -213,7 +222,16 @@ export function Studio() {
     if (project.shots.length >= 10) return;
     const shot = duplicate
       ? { ...selected, id: crypto.randomUUID() }
-      : createShot(crypto.randomUUID(), project.shots.length);
+      : {
+          ...createShot(crypto.randomUUID(), project.shots.length),
+          ...(isBlank
+            ? {
+                layout: "blank" as const,
+                screenshotFit: selected.screenshotFit,
+                screenshotBackground: selected.screenshotBackground,
+              }
+            : {}),
+        };
     change((p) => ({
       ...p,
       shots: [
@@ -264,6 +282,7 @@ export function Studio() {
     }
   }
   async function runExport() {
+    if (exportProblem || uploading) return;
     setExporting(true);
     const name =
       project.name
@@ -432,66 +451,88 @@ export function Studio() {
           {panel === "design" && (
             <>
               <div className="library-label">
-                LAYOUT COLLECTION <span>03</span>
+                LAYOUT COLLECTION{" "}
+                <span>{String(layouts.length).padStart(2, "0")}</span>
               </div>
+              <button
+                className={`blank-layout-option ${isBlank ? "chosen" : ""}`}
+                onClick={() => patch({ layout: "blank" })}
+                aria-label="Blank screen"
+                aria-pressed={isBlank}
+              >
+                <span className="blank-layout-icon">
+                  <ImagePlus size={21} />
+                </span>
+                <span>
+                  <strong>Blank screen</strong>
+                  <small>Just your screenshot.</small>
+                </span>
+                {isBlank ? <Check size={14} /> : <Plus size={14} />}
+              </button>
               <div className="layout-options">
-                {layouts.map((layout, i) => (
-                  <button
-                    key={layout.id}
-                    className={`layout-option ${selected.layout === layout.id ? "chosen" : ""}`}
-                    onClick={() => patch({ layout: layout.id })}
-                    aria-label={layout.name}
-                    aria-pressed={selected.layout === layout.id}
-                  >
-                    <div className={`layout-preview layout-preview-${i}`}>
-                      <ShotArtwork
-                        shot={{
-                          ...createShot(`preview-${i}`, i),
-                          layout: layout.id,
-                          fontSize: 57,
-                        }}
-                      />
-                      <span className="layout-index">0{i + 1}</span>
-                    </div>
-                    <div className="layout-caption">
-                      <span>{layout.name}</span>
-                      {selected.layout === layout.id ? (
-                        <span className="layout-check">
-                          <Check size={11} />
-                        </span>
-                      ) : (
-                        <ArrowUpRight size={13} />
-                      )}
-                    </div>
-                  </button>
-                ))}
+                {layouts
+                  .filter((layout) => layout.id !== "blank")
+                  .map((layout, i) => (
+                    <button
+                      key={layout.id}
+                      className={`layout-option ${selected.layout === layout.id ? "chosen" : ""}`}
+                      onClick={() => patch({ layout: layout.id })}
+                      aria-label={layout.name}
+                      aria-pressed={selected.layout === layout.id}
+                    >
+                      <div className={`layout-preview layout-preview-${i}`}>
+                        <ShotArtwork
+                          shot={{
+                            ...createShot(`preview-${i}`, i),
+                            layout: layout.id,
+                            fontSize: 57,
+                          }}
+                        />
+                        <span className="layout-index">0{i + 1}</span>
+                      </div>
+                      <div className="layout-caption">
+                        <span>{layout.name}</span>
+                        {selected.layout === layout.id ? (
+                          <span className="layout-check">
+                            <Check size={11} />
+                          </span>
+                        ) : (
+                          <ArrowUpRight size={13} />
+                        )}
+                      </div>
+                    </button>
+                  ))}
               </div>
-              <div className="library-label palette-label">
-                A CHANGE OF MOOD
-              </div>
-              <div className="palette-options">
-                {palettes.map((p) => (
-                  <button
-                    key={p.name}
-                    title={p.name}
-                    aria-label={`Use ${p.name} palette`}
-                    onClick={() =>
-                      patch({
-                        background: p.background,
-                        foreground: p.foreground,
-                        accent: p.accent,
-                      })
-                    }
-                    className={
-                      selected.background === p.background ? "chosen" : ""
-                    }
-                  >
-                    <span style={{ background: p.background }} />
-                    <span style={{ background: p.foreground }} />
-                    <span style={{ background: p.accent }} />
-                  </button>
-                ))}
-              </div>
+              {!isBlank && (
+                <>
+                  <div className="library-label palette-label">
+                    A CHANGE OF MOOD
+                  </div>
+                  <div className="palette-options">
+                    {palettes.map((p) => (
+                      <button
+                        key={p.name}
+                        title={p.name}
+                        aria-label={`Use ${p.name} palette`}
+                        onClick={() =>
+                          patch({
+                            background: p.background,
+                            foreground: p.foreground,
+                            accent: p.accent,
+                          })
+                        }
+                        className={
+                          selected.background === p.background ? "chosen" : ""
+                        }
+                      >
+                        <span style={{ background: p.background }} />
+                        <span style={{ background: p.foreground }} />
+                        <span style={{ background: p.accent }} />
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
               <button
                 className="apply-all"
                 onClick={() => {
@@ -503,12 +544,17 @@ export function Studio() {
                       foreground: selected.foreground,
                       accent: selected.accent,
                       layout: selected.layout,
+                      screenshotFit: selected.screenshotFit,
+                      screenshotBackground: selected.screenshotBackground,
                     })),
                   }));
                   notify("One cohesive look, across your whole story.");
                 }}
               >
-                <CheckCheck size={13} /> Apply this look to all screens
+                <CheckCheck size={13} />{" "}
+                {isBlank
+                  ? "Make all screens screenshot-only"
+                  : "Apply this look to all screens"}
               </button>
               <div className="library-note">
                 <Sparkles size={16} />
@@ -699,7 +745,12 @@ export function Studio() {
                   <div className="artboard-label">
                     <span>
                       0{selectedIndex + 1}{" "}
-                      <span>/ {selected.eyebrow.toLowerCase()}</span>
+                      <span>
+                        /{" "}
+                        {isBlank
+                          ? "screenshot only"
+                          : selected.eyebrow.toLowerCase()}
+                      </span>
                     </span>
                     <span>PNG</span>
                   </div>
@@ -708,6 +759,24 @@ export function Studio() {
                     data-testid="active-artboard"
                   >
                     <ShotArtwork shot={selected} format={project.format} />
+                    {isBlank && !selected.image && (
+                      <button
+                        className="blank-canvas-upload"
+                        onClick={() => fileRef.current?.click()}
+                        disabled={uploading}
+                      >
+                        <ImagePlus size={27} />
+                        <strong>
+                          {uploading
+                            ? "Opening image…"
+                            : "Your screenshot goes here"}
+                        </strong>
+                        <span>Click to upload or drop an image</span>
+                        <small>
+                          {spec.width} × {spec.height} px on export
+                        </small>
+                      </button>
+                    )}
                     <span className="selection-corner tl" />
                     <span className="selection-corner tr" />
                     <span className="selection-corner bl" />
@@ -842,97 +911,108 @@ export function Studio() {
               </IconButton>
             </div>
           </div>
-          <section className="inspector-section">
-            <h3>
-              <span>01</span> Tell the story
-            </h3>
-            <label className="field-label" htmlFor="eyebrow">
-              Little introduction
-            </label>
-            <input
-              id="eyebrow"
-              className="text-input eyebrow-input"
-              value={selected.eyebrow}
-              maxLength={50}
-              onChange={(e) => patch({ eyebrow: e.target.value }, "eyebrow")}
-              onBlur={endGroup}
-            />
-            <div className="field-label-row">
-              <label className="field-label" htmlFor="headline">
-                The headline
-              </label>
-              <span>{selected.title.length}/100</span>
-            </div>
-            <textarea
-              id="headline"
-              className="text-input headline-input"
-              value={selected.title}
-              maxLength={100}
-              rows={3}
-              onChange={(e) => patch({ title: e.target.value }, "title")}
-              onBlur={endGroup}
-            />
-            <label className="field-label" htmlFor="subtitle">
-              A little more context
-            </label>
-            <textarea
-              id="subtitle"
-              className="text-input"
-              value={selected.subtitle}
-              maxLength={150}
-              rows={2}
-              onChange={(e) => patch({ subtitle: e.target.value }, "subtitle")}
-              onBlur={endGroup}
-            />
-            <div className="range-heading">
-              <label htmlFor="headline-size">Headline size</label>
-              <span>
-                {selected.fontSize} <small>px</small>
-              </span>
-            </div>
-            <input
-              id="headline-size"
-              type="range"
-              min="35"
-              max="76"
-              value={selected.fontSize}
-              onChange={(e) =>
-                patch({ fontSize: Number(e.target.value) }, "fontSize")
-              }
-              onPointerUp={endGroup}
-              onBlur={endGroup}
-            />
-          </section>
-          <section className="inspector-section">
-            <h3>
-              <span>02</span> Set the mood
-            </h3>
-            <div className="color-fields">
-              {(
-                [
-                  { key: "background", label: "Background" },
-                  { key: "foreground", label: "Type" },
-                ] as const
-              ).map(({ key, label }) => (
-                <label key={key} className="color-field">
-                  <span>{label}</span>
-                  <div>
-                    <input
-                      type="color"
-                      aria-label={`${label} color`}
-                      value={selected[key]}
-                      onChange={(e) => patch({ [key]: e.target.value }, key)}
-                      onBlur={endGroup}
-                    />
-                    <span>{selected[key].toUpperCase()}</span>
-                  </div>
+          {!isBlank && (
+            <>
+              <section className="inspector-section">
+                <h3>
+                  <span>01</span> Tell the story
+                </h3>
+                <label className="field-label" htmlFor="eyebrow">
+                  Little introduction
                 </label>
-              ))}
-            </div>
-          </section>
+                <input
+                  id="eyebrow"
+                  className="text-input eyebrow-input"
+                  value={selected.eyebrow}
+                  maxLength={50}
+                  onChange={(e) =>
+                    patch({ eyebrow: e.target.value }, "eyebrow")
+                  }
+                  onBlur={endGroup}
+                />
+                <div className="field-label-row">
+                  <label className="field-label" htmlFor="headline">
+                    The headline
+                  </label>
+                  <span>{selected.title.length}/100</span>
+                </div>
+                <textarea
+                  id="headline"
+                  className="text-input headline-input"
+                  value={selected.title}
+                  maxLength={100}
+                  rows={3}
+                  onChange={(e) => patch({ title: e.target.value }, "title")}
+                  onBlur={endGroup}
+                />
+                <label className="field-label" htmlFor="subtitle">
+                  A little more context
+                </label>
+                <textarea
+                  id="subtitle"
+                  className="text-input"
+                  value={selected.subtitle}
+                  maxLength={150}
+                  rows={2}
+                  onChange={(e) =>
+                    patch({ subtitle: e.target.value }, "subtitle")
+                  }
+                  onBlur={endGroup}
+                />
+                <div className="range-heading">
+                  <label htmlFor="headline-size">Headline size</label>
+                  <span>
+                    {selected.fontSize} <small>px</small>
+                  </span>
+                </div>
+                <input
+                  id="headline-size"
+                  type="range"
+                  min="35"
+                  max="76"
+                  value={selected.fontSize}
+                  onChange={(e) =>
+                    patch({ fontSize: Number(e.target.value) }, "fontSize")
+                  }
+                  onPointerUp={endGroup}
+                  onBlur={endGroup}
+                />
+              </section>
+              <section className="inspector-section">
+                <h3>
+                  <span>02</span> Set the mood
+                </h3>
+                <div className="color-fields">
+                  {(
+                    [
+                      { key: "background", label: "Background" },
+                      { key: "foreground", label: "Type" },
+                    ] as const
+                  ).map(({ key, label }) => (
+                    <label key={key} className="color-field">
+                      <span>{label}</span>
+                      <div>
+                        <input
+                          type="color"
+                          aria-label={`${label} color`}
+                          value={selected[key]}
+                          onChange={(e) =>
+                            patch({ [key]: e.target.value }, key)
+                          }
+                          onBlur={endGroup}
+                        />
+                        <span>{selected[key].toUpperCase()}</span>
+                      </div>
+                    </label>
+                  ))}
+                </div>
+              </section>
+            </>
+          )}
           <section className="inspector-section">
             <h3>
-              <span>03</span> The main character
+              <span>{isBlank ? "01" : "03"}</span>{" "}
+              {isBlank ? "Your screenshot" : "The main character"}
             </h3>
             <button
               className={`upload-target ${selected.image ? "has-image" : ""}`}
@@ -967,38 +1047,49 @@ export function Studio() {
                 className="reset-demo"
                 onClick={() => patch({ image: null })}
               >
-                <RotateCcw size={11} /> Back to the demo
+                <RotateCcw size={11} />{" "}
+                {isBlank ? "Remove screenshot" : "Back to the demo"}
               </button>
             )}
-            <div className="range-heading">
-              <label htmlFor="device-scale">Device scale</label>
-              <span>
-                {selected.deviceScale}
-                <small>%</small>
-              </span>
-            </div>
-            <input
-              id="device-scale"
-              type="range"
-              min="65"
-              max="115"
-              value={selected.deviceScale}
-              onChange={(e) =>
-                patch({ deviceScale: Number(e.target.value) }, "deviceScale")
-              }
-              onPointerUp={endGroup}
-              onBlur={endGroup}
-            />
-            <label className="toggle-row">
-              Device frame
-              <input
-                type="checkbox"
-                checked={selected.frame}
-                onChange={(e) => patch({ frame: e.target.checked })}
-              />
-              <span className="toggle-track" />
-            </label>
+            {!isBlank && (
+              <>
+                <div className="range-heading">
+                  <label htmlFor="device-scale">Device scale</label>
+                  <span>
+                    {selected.deviceScale}
+                    <small>%</small>
+                  </span>
+                </div>
+                <input
+                  id="device-scale"
+                  type="range"
+                  min="65"
+                  max="115"
+                  value={selected.deviceScale}
+                  onChange={(e) =>
+                    patch(
+                      { deviceScale: Number(e.target.value) },
+                      "deviceScale",
+                    )
+                  }
+                  onPointerUp={endGroup}
+                  onBlur={endGroup}
+                />
+                <label className="toggle-row">
+                  Device frame
+                  <input
+                    type="checkbox"
+                    checked={selected.frame}
+                    onChange={(e) => patch({ frame: e.target.checked })}
+                  />
+                  <span className="toggle-track" />
+                </label>
+              </>
+            )}
           </section>
+          {isBlank && (
+            <BlankSettings shot={selected} patch={patch} endGroup={endGroup} />
+          )}
           <div className="inspector-actions">
             <button
               onClick={() => addShot(true)}
@@ -1096,7 +1187,7 @@ export function Studio() {
               <small>
                 {spec.name} · {spec.width} × {spec.height} px
               </small>
-              <small>PNG · Full resolution</small>
+              <small>PNG · Full resolution · No transparency</small>
             </span>
           </div>
           <div className="export-choices">
@@ -1133,9 +1224,14 @@ export function Studio() {
               <ImagePlus size={18} />
             </label>
           </div>
+          {exportProblem && (
+            <p className="export-error" role="alert">
+              {exportProblem}
+            </p>
+          )}
           <button
             className="button button-orange wide export-download"
-            disabled={exporting}
+            disabled={exporting || uploading || !!exportProblem}
             onClick={runExport}
           >
             {exporting ? (

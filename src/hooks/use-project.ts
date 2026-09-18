@@ -72,7 +72,12 @@ export function useProject() {
       /* Keep the starter project when browser storage is unavailable. */
     }
     const style = new URLSearchParams(window.location.search).get("style");
-    if (style === "portrait" || style === "editorial" || style === "bold")
+    if (
+      style === "portrait" ||
+      style === "editorial" ||
+      style === "bold" ||
+      style === "blank"
+    )
       project = {
         ...project,
         shots: project.shots.map((s) => ({ ...s, layout: style })),

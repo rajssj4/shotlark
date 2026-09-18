@@ -1,5 +1,5 @@
-export type Layout = "portrait" | "editorial" | "bold";
-export type Format = "iphone" | "android" | "ipad";
+export type Layout = "portrait" | "editorial" | "bold" | "blank";
+export type Format = "iphone" | "iphone69" | "android" | "ipad";
 export type Shot = {
   id: string;
   title: string;
@@ -14,6 +14,8 @@ export type Shot = {
   frame: boolean;
   image: string | null;
   demo: number;
+  screenshotFit?: "contain" | "cover";
+  screenshotBackground?: string;
 };
 export type Project = {
   version: 1;
@@ -22,6 +24,12 @@ export type Project = {
   shots: Shot[];
 };
 export const formats = {
+  iphone69: {
+    name: "iPhone 6.9 inch",
+    label: "iPhone · 6.9 inch",
+    width: 1320,
+    height: 2868,
+  },
   iphone: {
     name: "iPhone",
     label: "iPhone · 6.5 inch",
@@ -90,6 +98,11 @@ export const layouts: { id: Layout; name: string; description: string }[] = [
     name: "The statement",
     description: "Big words. Bigger first impression.",
   },
+  {
+    id: "blank",
+    name: "Blank screen",
+    description: "Just your screenshot. Sized for the store.",
+  },
 ];
 export function createShot(id: string, index = 0): Shot {
   return {
@@ -119,6 +132,8 @@ export function createShot(id: string, index = 0): Shot {
     frame: true,
     image: null,
     demo: index % 3,
+    screenshotFit: "contain",
+    screenshotBackground: "#ffffff",
   };
 }
 export const initialProject: Project = {
@@ -165,6 +180,11 @@ export function isProject(value: unknown): value is Project {
         bounded(s.demo, 0, 2) &&
         Number.isInteger(s.demo) &&
         typeof s.frame === "boolean" &&
+        (s.screenshotFit === undefined ||
+          s.screenshotFit === "contain" ||
+          s.screenshotFit === "cover") &&
+        (s.screenshotBackground === undefined ||
+          color(s.screenshotBackground)) &&
         (s.image === null ||
           (typeof s.image === "string" &&
             s.image.length <= 15_000_000 &&

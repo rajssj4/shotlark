@@ -304,6 +304,36 @@ export function ShotArtwork({
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const spec = formats[format];
   const height = (600 * spec.height) / spec.width;
+  if (shot.layout === "blank") {
+    return (
+      <svg
+        id={id}
+        className={className}
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox={`0 0 600 ${height}`}
+        role="img"
+        aria-label={shot.image ? "Screenshot only" : "Blank screen"}
+      >
+        <rect
+          width="600"
+          height={height}
+          fill={shot.screenshotBackground ?? "#ffffff"}
+        />
+        {shot.image && (
+          <image
+            href={shot.image}
+            width="600"
+            height={height}
+            preserveAspectRatio={
+              shot.screenshotFit === "cover"
+                ? "xMidYMid slice"
+                : "xMidYMid meet"
+            }
+          />
+        )}
+      </svg>
+    );
+  }
   const editorial = shot.layout === "editorial";
   const bold = shot.layout === "bold";
   const size = shot.fontSize * (bold ? 1.08 : 1);

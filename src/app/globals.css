@@ -1,5 +1,137 @@
 @import "tailwindcss";
 
+.blank-layout-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 13px 9px;
+  margin-bottom: 13px;
+  border: 1px dashed #ccd4bf;
+  border-radius: 5px;
+  background: #fafbf4;
+  text-align: left;
+  color: #7b8b66;
+}
+.blank-layout-option:hover,
+.blank-layout-option.chosen {
+  border-color: #96ac7c;
+  background: #f0f4e6;
+}
+.blank-layout-option.chosen {
+  border-style: solid;
+}
+.blank-layout-icon {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 37px;
+  border: 1px solid #d7decb;
+  border-radius: 2px;
+  background: white;
+}
+.blank-layout-option > span:nth-child(2) {
+  flex: 1;
+}
+.blank-layout-option strong {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: #556449;
+}
+.blank-layout-option small {
+  display: block;
+  font-size: 8px;
+  margin-top: 5px;
+  color: #909d80;
+}
+.blank-canvas-upload {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  border: 0;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  color: #84946f;
+  text-align: center;
+}
+.blank-canvas-upload strong {
+  font-size: 12px;
+  font-weight: 500;
+}
+.blank-canvas-upload > span {
+  font-size: 9px;
+  color: #98a789;
+  line-height: 1.7;
+}
+.blank-canvas-upload small {
+  font-size: 8px;
+  color: #abb79e;
+  margin-top: 5px;
+}
+.image-fit-options {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.image-fit-options button {
+  width: 100%;
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  text-align: left;
+  border: 1px solid #e1e6d6;
+  border-radius: 5px;
+  background: transparent;
+  padding: 12px;
+  color: #9bab87;
+}
+.image-fit-options button[aria-pressed="true"] {
+  border-color: #a8bc91;
+  background: #f0f4e5;
+  color: #718658;
+}
+.image-fit-options strong {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: #657751;
+}
+.image-fit-options small {
+  display: block;
+  font-size: 8px;
+  margin-top: 5px;
+  color: #94a580;
+}
+.fit-explanation,
+.blank-export-note {
+  font-size: 10px;
+  line-height: 1.8;
+  color: #8b9b7a;
+  margin: 15px 0;
+}
+.blank-color > div {
+  max-width: 118px;
+}
+.blank-export-note {
+  margin-bottom: 0;
+  padding-top: 16px;
+  border-top: 1px solid #e5e9dc;
+}
+.export-error {
+  font-size: 11px;
+  color: #a45a3c;
+  background: #f8eee4;
+  padding: 12px;
+  border-radius: 4px;
+  line-height: 1.6;
+  margin-bottom: 15px;
+}
+
 :root {
   --paper: #f8f7f2;
   --white: #fffefa;

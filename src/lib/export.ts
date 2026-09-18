@@ -36,9 +36,12 @@ export async function rasterize(
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
-    const context = canvas.getContext("2d");
+    // Store screenshots must be opaque RGB images, including uploads with transparency.
+    const context = canvas.getContext("2d", { alpha: false });
     if (!context)
       throw new Error("Image export is unavailable in this browser.");
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, width, height);
     context.drawImage(image, 0, 0);
     return await new Promise<Blob>((resolve, reject) =>
       canvas.toBlob(
@@ -75,7 +78,7 @@ export async function readScreenshot(file: File): Promise<string> {
         reject(new Error("That image could not be opened."));
       image.src = url;
     });
-    const scale = Math.min(1, 2688 / Math.max(image.width, image.height));
+    const scale = Math.min(1, 3840 / Math.max(image.width, image.height));
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(image.width * scale);
     canvas.height = Math.round(image.height * scale);

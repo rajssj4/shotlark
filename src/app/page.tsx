@@ -192,50 +192,52 @@ export default function Home() {
             </Link>
           </div>
           <div className="collection-grid">
-            {layouts.map((layout, i) => (
-              <Link
-                href={`/studio?style=${layout.id}`}
-                className="collection-card"
-                key={layout.id}
-              >
-                <div className={`collection-art collection-art-${i}`}>
-                  <span className="collection-type">
-                    {
-                      [
-                        "SLOW & CONSIDERED",
-                        "CLEAR & CONFIDENT",
-                        "LOUD & LOVELY",
-                      ][i]
-                    }
-                  </span>
-                  <div className="collection-pair">
-                    <ShotArtwork
-                      shot={{
-                        ...initialProject.shots[0],
-                        ...palettes[i === 2 ? 2 : i],
-                        layout: layout.id,
-                      }}
-                    />
-                    <ShotArtwork
-                      shot={{
-                        ...initialProject.shots[1],
-                        ...palettes[i === 2 ? 4 : i + 1],
-                        layout: layout.id,
-                      }}
-                    />
+            {layouts
+              .filter((layout) => layout.id !== "blank")
+              .map((layout, i) => (
+                <Link
+                  href={`/studio?style=${layout.id}`}
+                  className="collection-card"
+                  key={layout.id}
+                >
+                  <div className={`collection-art collection-art-${i}`}>
+                    <span className="collection-type">
+                      {
+                        [
+                          "SLOW & CONSIDERED",
+                          "CLEAR & CONFIDENT",
+                          "LOUD & LOVELY",
+                        ][i]
+                      }
+                    </span>
+                    <div className="collection-pair">
+                      <ShotArtwork
+                        shot={{
+                          ...initialProject.shots[0],
+                          ...palettes[i === 2 ? 2 : i],
+                          layout: layout.id,
+                        }}
+                      />
+                      <ShotArtwork
+                        shot={{
+                          ...initialProject.shots[1],
+                          ...palettes[i === 2 ? 4 : i + 1],
+                          layout: layout.id,
+                        }}
+                      />
+                    </div>
                   </div>
-                </div>
-                <div className="collection-caption">
-                  <div>
-                    <h3>{layout.name}</h3>
-                    <p>{layout.description}</p>
+                  <div className="collection-caption">
+                    <div>
+                      <h3>{layout.name}</h3>
+                      <p>{layout.description}</p>
+                    </div>
+                    <span>
+                      <ArrowUpRight size={18} />
+                    </span>
                   </div>
-                  <span>
-                    <ArrowUpRight size={18} />
-                  </span>
-                </div>
-              </Link>
-            ))}
+                </Link>
+              ))}
           </div>
         </section>
         <section className="closing">
