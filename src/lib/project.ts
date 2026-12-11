@@ -1,5 +1,23 @@
 export type Layout = "portrait" | "editorial" | "bold" | "blank";
-export type Format = "iphone" | "iphone69" | "android" | "ipad";
+export type Format =
+  | "iphone69"
+  | "iphone65"
+  | "iphone61_portrait"
+  | "iphone61_landscape"
+  | "iphone61_plus_portrait"
+  | "iphone61_plus_landscape"
+  | "iphone63_portrait"
+  | "iphone63_landscape"
+  | "iphone_preview_portrait"
+  | "iphone_preview_landscape"
+  | "android"
+  | "ipad"
+  | "ipad129_portrait"
+  | "ipad129_landscape"
+  | "ipad13_portrait"
+  | "ipad13_landscape"
+  | "ipad_preview_portrait"
+  | "ipad_preview_landscape";
 export type Shot = {
   id: string;
   title: string;
@@ -30,11 +48,59 @@ export const formats = {
     width: 1320,
     height: 2868,
   },
-  iphone: {
-    name: "iPhone",
+  iphone65: {
+    name: "iPhone 6.5 inch",
     label: "iPhone · 6.5 inch",
     width: 1242,
     height: 2688,
+  },
+  iphone61_portrait: {
+    name: "iPhone 6.1 inch",
+    label: "iPhone 6.1 inch · portrait",
+    width: 1179,
+    height: 2556,
+  },
+  iphone61_landscape: {
+    name: "iPhone 6.1 inch landscape",
+    label: "iPhone 6.1 inch · landscape",
+    width: 2556,
+    height: 1179,
+  },
+  iphone61_plus_portrait: {
+    name: "iPhone 6.1 inch alternate",
+    label: "iPhone 6.1 inch · alternate portrait",
+    width: 1206,
+    height: 2622,
+  },
+  iphone61_plus_landscape: {
+    name: "iPhone 6.1 inch alternate landscape",
+    label: "iPhone 6.1 inch · alternate landscape",
+    width: 2622,
+    height: 1206,
+  },
+  iphone63_portrait: {
+    name: "iPhone 6.3 inch",
+    label: "iPhone 6.3 inch · portrait",
+    width: 1206,
+    height: 2622,
+  },
+  iphone63_landscape: {
+    name: "iPhone 6.3 inch landscape",
+    label: "iPhone 6.3 inch · landscape",
+    width: 2622,
+    height: 1206,
+  },
+  iphone_preview_portrait: {
+    name: "iPhone app preview",
+    label: "iPhone app preview · portrait",
+    width: 886,
+    height: 1920,
+  },
+  iphone_preview_landscape: {
+    name: "iPhone app preview landscape",
+    label: "iPhone app preview · landscape",
+    width: 1920,
+    height: 886,
   },
   android: {
     name: "Android",
@@ -42,89 +108,69 @@ export const formats = {
     width: 1080,
     height: 1920,
   },
-  ipad: { name: "iPad", label: "iPad · 13 inch", width: 2048, height: 2732 },
+  ipad: {
+    name: "iPad",
+    label: "iPad · 13 inch",
+    width: 2048,
+    height: 2732,
+  },
+  ipad129_portrait: {
+    name: "iPad 12.9 inch",
+    label: "iPad 12.9 inch · portrait",
+    width: 2048,
+    height: 2732,
+  },
+  ipad129_landscape: {
+    name: "iPad 12.9 inch landscape",
+    label: "iPad 12.9 inch · landscape",
+    width: 2732,
+    height: 2048,
+  },
+  ipad13_portrait: {
+    name: "iPad 13 inch alternate",
+    label: "iPad 13 inch · alternate portrait",
+    width: 2064,
+    height: 2752,
+  },
+  ipad13_landscape: {
+    name: "iPad 13 inch alternate landscape",
+    label: "iPad 13 inch · alternate landscape",
+    width: 2752,
+    height: 2064,
+  },
+  ipad_preview_portrait: {
+    name: "iPad app preview",
+    label: "iPad app preview · portrait",
+    width: 1200,
+    height: 1600,
+  },
+  ipad_preview_landscape: {
+    name: "iPad app preview landscape",
+    label: "iPad app preview · landscape",
+    width: 1600,
+    height: 1200,
+  },
 };
 export const palettes = [
-  {
-    name: "Sunday paper",
-    background: "#eee9db",
-    foreground: "#273d35",
-    accent: "#acbb86",
-  },
-  {
-    name: "After hours",
-    background: "#263d36",
-    foreground: "#f1eddd",
-    accent: "#d4e596",
-  },
-  {
-    name: "Hot off the press",
-    background: "#ed6746",
-    foreground: "#33221d",
-    accent: "#ffe6ac",
-  },
-  {
-    name: "Blue note",
-    background: "#dce6f2",
-    foreground: "#244bc1",
-    accent: "#aac5e9",
-  },
-  {
-    name: "Butter club",
-    background: "#eee9a4",
-    foreground: "#453f25",
-    accent: "#c3bf6b",
-  },
-  {
-    name: "Lilac hour",
-    background: "#e3dcf0",
-    foreground: "#483763",
-    accent: "#b1a0ce",
-  },
+  { name: "Sunday paper", background: "#eee9db", foreground: "#273d35", accent: "#acbb86" },
+  { name: "After hours", background: "#263d36", foreground: "#f1eddd", accent: "#d4e596" },
+  { name: "Hot off the press", background: "#ed6746", foreground: "#33221d", accent: "#ffe6ac" },
+  { name: "Blue note", background: "#dce6f2", foreground: "#244bc1", accent: "#aac5e9" },
+  { name: "Butter club", background: "#eee9a4", foreground: "#453f25", accent: "#c3bf6b" },
+  { name: "Lilac hour", background: "#e3dcf0", foreground: "#483763", accent: "#b1a0ce" },
 ];
 export const layouts: { id: Layout; name: string; description: string }[] = [
-  {
-    id: "editorial",
-    name: "The editorial",
-    description: "A little character. A lot of presence.",
-  },
-  {
-    id: "portrait",
-    name: "The classic",
-    description: "Clear, confident, beautifully simple.",
-  },
-  {
-    id: "bold",
-    name: "The statement",
-    description: "Big words. Bigger first impression.",
-  },
-  {
-    id: "blank",
-    name: "Blank screen",
-    description: "Just your screenshot. Sized for the store.",
-  },
+  { id: "editorial", name: "The editorial", description: "A little character. A lot of presence." },
+  { id: "portrait", name: "The classic", description: "Clear, confident, beautifully simple." },
+  { id: "bold", name: "The statement", description: "Big words. Bigger first impression." },
+  { id: "blank", name: "Blank screen", description: "Just your screenshot. Sized for the store." },
 ];
 export function createShot(id: string, index = 0): Shot {
   return {
     id,
-    title: [
-      "A little less rush.\nA little more you.",
-      "Small rituals.\nWonderful days.",
-      "Find your\nkind of balance.",
-      "Look at you,\ngrowing.",
-    ][index % 4],
-    subtitle: [
-      "Make space for what makes you feel good.",
-      "Build a rhythm that feels like you.",
-      "Good things happen at your own pace.",
-      "Every small step is worth celebrating.",
-    ][index % 4],
-    eyebrow: [
-      "YOUR DAY, REIMAGINED",
-      "LITTLE THINGS, BIG DIFFERENCE",
-      "AT YOUR OWN PACE",
-      "PROGRESS OVER PERFECTION",
-    ][index % 4],
+    title: ["A little less rush.\nA little more you.", "Small rituals.\nWonderful days.", "Find your\nkind of balance.", "Look at you,\ngrowing."][index % 4],
+    subtitle: ["Make space for what makes you feel good.", "Build a rhythm that feels like you.", "Good things happen at your own pace.", "Every small step is worth celebrating."][index % 4],
+    eyebrow: ["YOUR DAY, REIMAGined", "LITTLE THINGS, BIG DIFFERENCE", "AT YOUR OWN PACE", "PROGRESS OVER PERFECTION"][index % 4],
     ...palettes[index % palettes.length],
     layout: index === 2 ? "bold" : "editorial",
     fontSize: 57,
